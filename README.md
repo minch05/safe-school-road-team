@@ -28,7 +28,7 @@ Java 21 · Spring Boot 3.5.6 · Gradle 8.14.3. 가입·로그인, 실제 TMAP �
 
 `DB_URL`을 설정하지 않으면 재시작 시 사라지는 H2 개발 DB를 사용합니다. 팀 DB 시험에는 `compose.yaml`의 MySQL 8 또는 승인된 별도 MySQL 8을 사용하고, `.env`에 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`를 설정합니다. 루트 Compose는 로컬 3309 포트를 사용합니다. `REMEMBER_ME_KEY`도 배포 전에 고유한 값으로 바꾸세요.
 
-## 이번 주 API
+## 주요 API
 
 | 기능 | 메서드/URL | 확인할 것 |
 |---|---|---|
@@ -56,7 +56,7 @@ TMAP 옵션 0·4·10을 요청하고 **전체 경로선이 동일할 때만** �
 
 ## 검증 상태
 
-`./gradlew test bootJar`와 JavaScript 문법 확인을 수행합니다. 분리된 MySQL 8에서 표본 10건·2회 적재 중복 없음, 가입 201/중복 409·세션 로그인, 실제 TMAP 후보 2개, 네이버 검색 5개, 지도 인증 실패 시 VWorld 보조 지도 표시를 확인했습니다. 이 결과는 **개발용 시험**입니다. HTTPS 배포 URL, 실제 휴대폰, 전 구 공공자료, 팀원 코드 인수, 보고서 제출은 별도 확인이 필요합니다.
+`./gradlew test bootJar`와 JavaScript 문법 확인을 수행합니다. AWS에 배포한 HTTPS 환경(기준 버전 main `0915cfd`)에서 경로 탐색·저장, 내 장소, 비회원 미리보기, AI 안내문, 가족 초대·연동, 출발/도착 알림을 시험 계정으로 교차 테스트했습니다. 테스트 케이스 8개 중 6개 통과, AI 안내문 전환 1개 판정 보류, 보호자 기기 푸시 실제 수신 1개 미실시입니다. 자세한 결과는 RGN7 테스트 계획·결과서에 정리했습니다.
 
 ## Git·Jira
 
@@ -88,3 +88,43 @@ java -jar build/libs/safe-school-road-0.0.1-SNAPSHOT.jar --spring.profiles.activ
 인증서가 서비스 도메인과 맞는지, 지도 제공자의 허용 도메인이 등록됐는지 확인합니다.
 최초 시험 DB는 `--import-supported-data`로 적재합니다.
 실제 도메인 배포와 휴대폰 위치 허용·거부 결과는 별도로 확인해야 합니다.
+
+## 사용 데이터·오픈소스 출처
+
+### 공공데이터
+
+| 구분 | 자료명 | 제공처 | 내려받은 날짜 |
+|---|---|---|---|
+| 횡단보도 | 서울시 교통안전시설물 횡단보도 (OA-15554) | 서울 열린데이터광장 | 2026-10-02 |
+| 학교 위치 | 전국초중등학교위치표준데이터 | 공공데이터포털 | 2026-10-09 |
+| 어린이보호구역 | 전국어린이보호구역표준데이터 | 공공데이터포털 | 2026-09-18 |
+| CCTV | 서울특별시 CCTV정보 | 공공데이터포털 | 2026-09-16 |
+| 안전비상벨 | 안전비상벨위치정보 | 공공데이터포털 | 2026-09-18 |
+| 보안등 | 전국보안등정보표준데이터 | 공공데이터포털 | 2026-09-18 |
+| 사고다발지역 | 도로교통공단 보행자 사고다발지역 (B552061, 2023년 사고 기준) | 공공데이터포털 | — |
+| 범죄주의구간 | 생활안전지도 오픈API (IF_0087) | 행정안전부 생활안전지도 | 실시간 조회 |
+
+공공데이터포털·서울 열린데이터광장 자료는 각 제공처의 이용허락범위(공공누리 등)에 따라 사용했으며, 원본 출처를 위와 같이 표기합니다.
+
+### 외부 API
+
+- TMAP 보행자 경로 API — SK플래닛(TMAP 모빌리티)
+- 네이버 지도·지역 검색 API — NAVER Cloud Platform / NAVER Developers
+- VWorld 배경지도·지오코더 API — 국토교통부 공간정보 오픈플랫폼
+- Groq API (모델 `openai/gpt-oss-20b`) — AI 안내문 생성
+
+각 API는 제공처의 이용약관에 따라 발급받은 키로 호출하며, 키는 저장소에 포함하지 않습니다.
+
+### 오픈소스
+
+| 라이브러리 | 용도 | 라이선스 |
+|---|---|---|
+| Spring Boot 3.5 (Web, JDBC, Security, Validation) | 웹 서버 | Apache-2.0 |
+| Leaflet 1.9.4 | 보조 지도 표시 | BSD-2-Clause |
+| web-push (nl.martijndwars) 5.1.2 | 웹 푸시 발송 | MIT |
+| jose4j 0.9.6 | 웹 푸시 서명 | Apache-2.0 |
+| Bouncy Castle (bcprov-jdk18on) 1.83 | 암호화 | MIT (Bouncy Castle License) |
+| Apache HttpClient 4.5.14 | HTTP 호출 | Apache-2.0 |
+| MySQL Connector/J | DB 연결 | GPL-2.0 (Universal FOSS Exception) |
+| H2 Database | 개발용 DB | MPL-2.0 / EPL-1.0 |
+
