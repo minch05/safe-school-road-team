@@ -56,7 +56,9 @@ TMAP 옵션 0·4·10을 요청하고 **전체 경로선이 동일할 때만** �
 
 ## 검증 상태
 
-`./gradlew test bootJar`와 JavaScript 문법 확인을 수행합니다. AWS에 배포한 HTTPS 환경(기준 버전 main `0915cfd`)에서 경로 탐색·저장, 내 장소, 비회원 미리보기, AI 안내문, 가족 초대·연동, 출발/도착 알림을 시험 계정으로 교차 테스트했습니다. 테스트 케이스 8개 중 6개 통과, AI 안내문 전환 1개 판정 보류, 보호자 기기 푸시 실제 수신 1개 미실시입니다. 자세한 결과는 RGN7 테스트 계획·결과서에 정리했습니다.
+`./gradlew test bootJar`와 JavaScript 문법 확인을 수행합니다. AWS에 배포한 HTTPS 환경에서 경로 탐색·저장, 내 장소, 비회원 미리보기, AI 안내문, 가족 초대·연동, 출발/도착 알림을 시험 계정으로 교차 테스트했습니다. 테스트 케이스 8개 중 6개 통과, AI 안내문 전환 1개 판정 보류, 보호자 기기 푸시 실제 수신 1개 미실시입니다. 자세한 결과는 RGN7 테스트 계획·결과서에 정리했습니다.
+
+현재 운영 서버(https://13.211.96.100)는 개발 저장소 [minch05/safe-school-road](https://github.com/minch05/safe-school-road)에서 빌드한 버전으로, 2026-12-02에 배포했습니다. 배포 후 자동 테스트 260개 중 258개가 통과했고(실제 AI를 호출하는 2개는 기본으로 건너뜀), 운영 사이트에서 가입·로그인, 경로 비교·저장·길 안내, 아이 계정·초대 코드 연동, 탈퇴까지 다시 확인했습니다.
 
 ## Git·Jira
 
@@ -111,7 +113,8 @@ java -jar build/libs/safe-school-road-0.0.1-SNAPSHOT.jar --spring.profiles.activ
 - TMAP 보행자 경로 API — SK플래닛(TMAP 모빌리티)
 - 네이버 지도·지역 검색 API — NAVER Cloud Platform / NAVER Developers
 - VWorld 배경지도·지오코더 API — 국토교통부 공간정보 오픈플랫폼
-- Groq API (모델 `openai/gpt-oss-20b`) — AI 안내문 생성
+- Groq API — AI 안내문 생성. 이 저장소 기본 모델은 `openai/gpt-oss-20b`이고, 운영 서버는 `qwen/qwen3.8-27b` → `openai/gpt-oss-120b` 순서로 호출합니다.
+- Google Gemini API — Groq 한도에 닿았을 때 쓰는 예비 AI
 
 각 API는 제공처의 이용약관에 따라 발급받은 키로 호출하며, 키는 저장소에 포함하지 않습니다.
 
